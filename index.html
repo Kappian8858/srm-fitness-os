@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRM AI Fitness OS</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f2027">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* -------- GLOBAL -------- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1f4037);
+            background-size: 400% 400%;
+            animation: bgAnim 15s ease infinite;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        @keyframes bgAnim {
+            0% { background-position: 0% 50% }
+            50% { background-position: 100% 50% }
+            100% { background-position: 0% 50% }
+        }
+
+        .page { display: none; padding-bottom: 80px; }
+        .page.active { display: block; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            padding: 20px;
+            border-radius: 20px;
+            margin: 10px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            animation: fadeUp 0.6s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* -------- SIDEBAR -------- */
+        .sidebar {
+            position: fixed;
+            left: -240px;
+            top: 0;
+            width: 220px;
+            height: 100%;
+            background: #111;
+            padding: 20px;
+            transition: 0.4s;
+            z-index: 1000;
+        }
+        .sidebar.active { left: 0; }
+        .sidebar button {
+            width: 100%;
+            margin: 10px 0;
+            padding: 12px;
+            border: none;
+            background: #00c6ff;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .main { padding: 20px; }
+        .menu-btn { font-size: 24px; cursor: pointer; color: #00ffcc; }
+
+        /* -------- CREATIVE HOME -------- */
+        .ring-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .progress-ring {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            transition: 0.5s;
+        }
+
+        .protein-bar {
+            width: 100%;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .protein-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffcc, #00c6ff);
+            width: 0%;
+            transition: width 1.5s ease-in-out;
+        }
+
+        .highlight {
+            background: rgba(0, 255, 200, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #00ffcc;
+        }
+
+        /* -------- FOOTER -------- */
+        .footer {
+            margin-top: 40px;
+            padding: 25px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar" id="sidebar">
+    <h2 style="color:#00ffcc; text-align:center;">SRM AI</h2>
+    <hr style="border:0.5px solid #333;">
+    <button onclick="showPage('home')"><i class="fa fa-home"></i> Home</button>
+    <button onclick="showPage('profile')"><i class="fa fa-user"></i> Profile</button>
+    <button onclick="showPage('workout')"><i class="fa fa-dumbbell"></i> Workout</button>
+    <button onclick="showPage('menu')"><i class="fa fa-utensils"></i> Menu</button>
+</div>
+
+<div class="main">
+    <span class="menu-btn" onclick="toggleSidebar()"><i class="fa fa-bars"></i></span>
+
+    <div id="home" class="page active">
+        <div class="card">
+            <h2 id="greeting">Loading...</h2>
+            <p style="opacity:0.8;">Here is your nutrition breakdown for today.</p>
+            
+            <div id="mealTitle" style="font-size: 1.2em; font-weight: bold; color: #00ffcc;"></div>
+            <div id="mealItems" style="margin-top:10px;"></div>
+
+            <div class="ring-container">
+                <div id="calorieRing" class="progress-ring">
+                    <span id="calVal">0</span>
+                    <small style="font-size: 12px; opacity: 0.7;">kcal</small>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:14px;">
+                <span>Protein Intake</span>
+                <span id="protVal">0/120g</span>
+            </div>
+            <div class="protein-bar">
+                <div id="proteinFill" class="protein-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile" class="page"><div class="card"><h2>User Profile</h2><p>Settings and Body Stats.</p></div></div>
+    <div id="workout" class="page"><div class="card"><h2>Today's Workout</h2><p>Push Day: Chest & Triceps.</p></div></div>
+    <div id="menu" class="page"><div class="card"><h2>Diet Plan</h2><p>Weekly meal preparation.</p></div></div>
+
+    <div class="footer">
+        <p><b>Made by Kappian</b></p>
+        <p><i class="fa fa-phone"></i> 6380149350</p>
+        <p><i class="fa fa-envelope"></i> kk6047@srmist.edu.in</p>
+    </div>
+</div>
+
+<script>
+    // 1. PWA SERVICE WORKER REGISTRATION
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').then(reg => {
+                console.log('SW Registered!');
+            }).catch(err => console.log('SW Failed', err));
+        });
+    }
+
+    // 2. NAVIGATION LOGIC
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("active");
+    }
+
+    function showPage(id) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        document.getElementById("sidebar").classList.remove("active");
+        window.scrollTo(0,0);
+    }
+
+    // 3. CORE LOGIC
+    function greet() {
+        let hour = new Date().getHours();
+        let text = hour < 12 ? "Good Morning" : (hour < 17 ? "Good Afternoon" : "Good Evening");
+        let message = text + " 👋 Stay Consistent!";
+        document.getElementById("greeting").innerHTML = message;
+        
+        // Voice is triggered on first user interaction for better mobile support
+        window.addEventListener('click', () => {
+            let utterance = new SpeechSynthesisUtterance(message);
+            utterance.rate = 0.9;
+            speechSynthesis.speak(utterance);
+        }, { once: true });
+    }
+
+    function updateDashboard() {
+        let totalCal = 850;
+        let totalProtein = 45;
+        let targetCal = 2000;
+        let targetProtein = 120;
+
+        document.getElementById("mealTitle").innerHTML = "Dinner 🍽";
+        document.getElementById("mealItems").innerHTML = `
+            <div class="highlight"><b>Chapathi</b> - 3 pieces</div>
+            <div class="highlight"><b>Paneer</b> - 1 serving</div>
+        `;
+
+        // Calorie Ring Update
+        let caloriePercent = (totalCal / targetCal) * 100;
+        let deg = caloriePercent * 3.6;
+        document.getElementById("calorieRing").style.background = 
+            `conic-gradient(#00ffcc ${deg}deg, rgba(255,255,255,0.1) ${deg}deg)`;
+        document.getElementById("calVal").innerText = totalCal;
+
+        // Protein Bar Update
+        let proteinPercent = (totalProtein / targetProtein) * 100;
+        document.getElementById("proteinFill").style.width = proteinPercent + "%";
+        document.getElementById("protVal").innerText = totalProtein + "/" + targetProtein + "g";
+    }
+
+    // INITIALIZE
+    window.onload = () => {
+        greet();
+        updateDashboard();
+    };
+</script>
+
+</body>
+</html>
